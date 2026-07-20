@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alien Invasion: Maths Klub Edition</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        brandOrange: '#ff9933',
+                        brandYellow: '#fad000',
+                        brandTeal: '#6acccc',
+                        brandPink: '#e05194',
+                        brandCoral: '#ff8d85',
+                        brandLavender: '#eb96eb',
+                        brandGreen: '#7ecc49',
+                        bgDark: '#0d0d15',
+                        cardDark: '#1a1a2e'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Gaya Khusus & Animasi */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #0d0d15;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .pulse-yellow {
+            animation: pulse-y 1.5s infinite alternate;
+        }
+        @keyframes pulse-y {
+            0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(250, 208, 0, 0.6)); }
+            100% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(250, 208, 0, 0.9)); }
+        }
+
+        .pulse-orange {
+            animation: pulse-o 2s infinite;
+        }
+        @keyframes pulse-o {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 153, 51, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 15px 5px rgba(255, 153, 51, 0.3); }
+        }
+
+        /* Kanvas Maze */
+        #gameCanvas {
+            image-rendering: pixelated;
+            max-width: 100%;
+            height: auto;
+            border: 4px solid #6acccc;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(106, 204, 204, 0.3);
+            background-color: #0d0d15;
+        }
+
+        /* Efek Melayang */
+        .floating-emoji {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* Transisi Layar */
+        .transition-screen {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff9933;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navigasi -->
+    <header class="py-4 px-6 bg-cardDark/80 border-b border-gray-800 shadow-md">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl floating-emoji">🚀</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wider text-brandOrange">Alien Invasion</h1>
+                    <p class="text-xs text-brandYellow font-semibold tracking-widest">MATHS KLUB EDITION</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 bg-black/40 px-3 py-1.5 rounded-full border border-gray-800">
+                <span class="w-2 h-2 rounded-full bg-brandGreen animate-ping"></span>
+                <span class="text-xs font-semibold text-gray-400">Radar Angkasa Aktif</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Pembungkus Utama Permainan -->
+    <main class="flex-grow flex items-center justify-center py-6 px-4">
+        <div class="w-full max-w-lg bg-cardDark/95 rounded-3xl border border-gray-800 shadow-2xl p-4 md:p-6 relative overflow-hidden">
+            
+            <!-- HIASAN BACKGROUND EMOJI -->
+            <div class="absolute -top-10 -left-10 text-7xl opacity-5 select-none pointer-events-none floating-emoji">👾</div>
+            <div class="absolute -bottom-10 -right-10 text-7xl opacity-5 select-none pointer-events-none floating-emoji" style="animation-delay: 1.5s;">🛸</div>
+
+            <!-- LAYAR 1: MENU UTAMA & KONFIGURASI -->
+            <div id="screenSetup" class="transition-screen space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="inline-block bg-brandPink/20 text-brandPink text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Pertahanan Matematika Galaksi</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-brandYellow">Alien Invasion:<br><span class="text-brandPink">Misi Penyelamatan Bintang!</span></h2>
+                    <p class="text-sm text-gray-400 max-w-sm mx-auto">Kumpulkan Kristal Bintang, pecahkan kode Kapsul Data Matematika, aktifkan Sel Daya, dan hindari kejaran Hantu Angkasa Merah & Alien!</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Input Nama Komandan -->
+                    <div>
+                        <label class="block text-sm font-semibold text-brandTeal mb-2">Nama Komandan:</label>
+                        <input id="playerName" type="text" maxlength="15" placeholder="Masukkan nama kode Anda..." class="w-full bg-black/50 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brandOrange text-lg font-bold">
+                    </div>
+
+                    <!-- Pemilihan Karakter -->
+                    <div>
+                        <label class="block text-sm font-semibold text-brandTeal mb-2">Pilih Avatar Luar Angkasa:</label>
+                        <div class="grid grid-cols-4 gap-3">
+                            <button onclick="selectCharacter('👨‍🚀')" class="char-btn border-2 border-brandOrange bg-brandOrange/10 rounded-xl p-3 text-center text-3xl hover:bg-brandOrange/20 transition-all transform hover:scale-105" data-char="👨‍🚀">
+                                👨‍🚀
+                                <p class="text-[10px] text-gray-400 mt-1 font-semibold">Ali</p>
+                            </button>
+                            <button onclick="selectCharacter('👩‍🚀')" class="char-btn border-2 border-transparent bg-black/40 rounded-xl p-3 text-center text-3xl hover:bg-brandOrange/20 transition-all transform hover:scale-105" data-char="👩‍🚀">
+                                👩‍🚀
+                                <p class="text-[10px] text-gray-400 mt-1 font-semibold">Siti</p>
+                            </button>
+                            <button onclick="selectCharacter('🤖')" class="char-btn border-2 border-transparent bg-black/40 rounded-xl p-3 text-center text-3xl hover:bg-brandOrange/20 transition-all transform hover:scale-105" data-char="🤖">
+                                🤖
+                                <p class="text-[10px] text-gray-400 mt-1 font-semibold">Kiki</p>
+                            </button>
+                            <button onclick="selectCharacter('👽')" class="char-btn border-2 border-transparent bg-black/40 rounded-xl p-3 text-center text-3xl hover:bg-brandOrange/20 transition-all transform hover:scale-105" data-char="👽">
+                                👽
+                                <p class="text-[10px] text-gray-400 mt-1 font-semibold">Zog</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tingkat Kesulitan -->
+                    <div>
+                        <label class="block text-sm font-semibold text-brandTeal mb-2">Pilih Tingkat Sekolah (Sektor Kesulitan):</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button id="btnDiff1" onclick="selectDifficulty(1)" class="border-2 border-brandGreen bg-brandGreen/10 hover:bg-brandGreen/20 p-4 rounded-2xl text-left transition-all relative overflow-hidden group">
+                                <span class="absolute right-2 bottom-1 text-5xl opacity-10 group-hover:scale-110 transition-transform">🌱</span>
+                                <h4 class="font-bold text-brandGreen text-lg">Tingkat 1</h4>
+                                <p class="text-xs text-gray-300">Kelas 1 - 3</p>
+                                <p class="text-[10px] text-brandGreen/80 mt-1 font-semibold">Alien SANTAI & Matematika Dasar</p>
+                            </button>
+                            <button id="btnDiff2" onclick="selectDifficulty(2)" class="border-2 border-transparent bg-black/40 hover:bg-brandPink/10 p-4 rounded-2xl text-left transition-all relative overflow-hidden group">
+                                <span class="absolute right-2 bottom-1 text-5xl opacity-10 group-hover:scale-110 transition-transform">🔥</span>
+                                <h4 class="font-bold text-gray-400 text-lg group-hover:text-brandPink">Tingkat 2</h4>
+                                <p class="text-xs text-gray-400">Kelas 4 - 6</p>
+                                <p class="text-[10px] text-gray-400/80 mt-1 font-semibold">Alien AKTIF & Matematika Menantang</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Mulai -->
+                <button onclick="startGame()" class="w-full pulse-orange bg-brandOrange hover:bg-orange-500 text-black font-extrabold text-xl py-4 rounded-2xl tracking-wider transition-all transform hover:-translate-y-1 active:translate-y-0 flex items-center justify-center space-x-2">
+                    <span>MULAI INVASi SEKARANG! 🛸🚀</span>
+                </button>
+            </div>
+
+            <!-- LAYAR 2: PERMAINAN AKTIF -->
+            <div id="screenGame" class="transition-screen hidden space-y-4">
+                <!-- Status Dashboard Atas -->
+                <div class="bg-black/50 border border-gray-800 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div class="flex items-center space-x-2">
+                        <span id="displayPlayerChar" class="text-2xl">👨‍🚀</span>
+                        <div>
+                            <p id="displayPlayerName" class="font-bold text-brandOrange leading-none">Ali</p>
+                            <p id="displayDiff" class="text-[10px] text-brandGreen font-semibold mt-0.5">Tingkat 1</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <div class="text-center">
+                            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Skor</p>
+                            <p id="scoreText" class="text-lg font-extrabold text-brandYellow">0</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Perisai (❤️)</p>
+                            <p id="livesContainer" class="text-brandPink font-bold text-base tracking-wider">❤️❤️❤️</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Penunjuk Buff Aktif -->
+                <div id="activeBuffBar" class="hidden flex items-center justify-center space-x-2 bg-brandYellow/10 border border-brandYellow/30 p-2 rounded-xl text-xs font-semibold text-brandYellow animate-pulse text-center">
+                    <span id="buffText">Sel Daya Aktif: 7s (Alien Takut 👾)</span>
+                </div>
+
+                <!-- Area Kanvas Permainan -->
+                <div class="relative flex justify-center items-center">
+                    <canvas id="gameCanvas" width="450" height="450"></canvas>
+                    
+                    <!-- Lapisan Overlay Mulai atas kanvas -->
+                    <div id="canvasOverlay" class="absolute inset-0 bg-black/85 rounded-xl flex flex-col justify-center items-center text-center p-4">
+                        <span id="overlayEmoji" class="text-6xl mb-2 floating-emoji">⭐</span>
+                        <h3 id="overlayTitle" class="text-2xl font-black text-brandOrange">Sektor Bersiap!</h3>
+                        <p id="overlayDesc" class="text-sm text-gray-300 mt-1">Hantu Merah & Alien dikunci di pangkalan tengah terlebih dahulu. Tekan tombol untuk memulai hitung mundur peluncuran!</p>
+                        <button id="btnOverlayStart" onclick="startCountdown321()" class="mt-4 px-6 py-2.5 bg-brandYellow text-black font-extrabold rounded-xl shadow-lg transform hover:scale-105 active:scale-95 transition-all">
+                            LUNCURKAN MISI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- D-Pad Sentuhan Seluler -->
+                <div class="py-2 flex flex-col items-center">
+                    <div class="relative w-36 h-36">
+                        <!-- Atas -->
+                        <button onclick="handleDpad('up')" class="absolute top-0 left-1/2 -translate-x-1/2 w-11 h-11 bg-brandTeal/20 hover:bg-brandTeal/40 border border-brandTeal active:scale-90 rounded-xl flex items-center justify-center text-xl transition-all shadow-md select-none touch-none">▲</button>
+                        <!-- Kiri -->
+                        <button onclick="handleDpad('left')" class="absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 bg-brandTeal/20 hover:bg-brandTeal/40 border border-brandTeal active:scale-90 rounded-xl flex items-center justify-center text-xl transition-all shadow-md select-none touch-none">◀</button>
+                        <!-- Tengah -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 bg-black border border-gray-800 rounded-xl flex items-center justify-center text-[9px] text-gray-500 font-bold select-none touch-none pointer-events-none text-center">RADAR</div>
+                        <!-- Kanan -->
+                        <button onclick="handleDpad('right')" class="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 bg-brandTeal/20 hover:bg-brandTeal/40 border border-brandTeal active:scale-90 rounded-xl flex items-center justify-center text-xl transition-all shadow-md select-none touch-none">▶</button>
+                        <!-- Bawah -->
+                        <button onclick="handleDpad('down')" class="absolute bottom-0 left-1/2 -translate-x-1/2 w-11 h-11 bg-brandTeal/20 hover:bg-brandTeal/40 border border-brandTeal active:scale-90 rounded-xl flex items-center justify-center text-xl transition-all shadow-md select-none touch-none">▼</button>
+                    </div>
+                    <p class="text-[10px] text-gray-500 font-semibold mt-1">Satu ketukan = Satu petak gerakan presisi</p>
+                </div>
+            </div>
+
+            <!-- MODAL: KUIZ MATEMATIKA (💾 KAPSUL DATA MATEMATIKA) -->
+            <div id="quizModal" class="hidden absolute inset-0 bg-black/95 z-50 flex flex-col justify-center p-6 space-y-4">
+                <div class="text-center space-y-1">
+                    <span class="text-5xl floating-emoji inline-block">💾</span>
+                    <h3 class="text-xl font-extrabold text-brandYellow">Pecahkan Kode Kapsul Data Galaksi!</h3>
+                    <p class="text-xs text-gray-400">Selesaikan soal perhitungan untuk mengaktifkan Booster Roket!</p>
+                </div>
+
+                <!-- Soal -->
+                <div class="bg-cardDark border-2 border-brandTeal rounded-2xl p-4 text-center">
+                    <p class="text-xs text-brandTeal font-bold uppercase tracking-wider mb-1">Perhitungan Terminal:</p>
+                    <p id="quizQuestionText" class="text-2xl font-black text-white">12 x 8 = ?</p>
+                </div>
+
+                <!-- Pilihan Jawaban -->
+                <div id="quizOptionsContainer" class="grid grid-cols-2 gap-3">
+                    <!-- Ditambahkan secara dinamis melalui skrip -->
+                </div>
+
+                <div class="text-center">
+                    <p class="text-[10px] text-gray-500">Peringatan: Jawaban salah mengakibatkan Overload Sistem Angkasa dan mempercepat gerakan alien!</p>
+                </div>
+            </div>
+
+            <!-- MODAL: HASIL PERMAINAN -->
+            <div id="endGameModal" class="hidden absolute inset-0 bg-black/95 z-40 flex flex-col justify-center items-center p-6 text-center space-y-6">
+                <div id="endEmoji" class="text-7xl floating-emoji">🏆</div>
+                <div class="space-y-2">
+                    <h3 id="endTitle" class="text-3xl font-extrabold text-brandOrange">Misi Selesai</h3>
+                    <p id="endSubtitle" class="text-sm text-gray-400">Selamat! Rekor galaksi Anda telah disimpan dengan sukses.</p>
+                </div>
+
+                <div class="bg-cardDark p-4 rounded-2xl border border-gray-800 w-full space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Komandan:</span>
+                        <span id="endPlayerName" class="font-bold text-white">Ali</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Sektor:</span>
+                        <span id="endPlayerDiff" class="font-bold text-brandGreen">Tingkat 1</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Jumlah Skor:</span>
+                        <span id="endPlayerScore" class="font-black text-brandYellow text-lg">1500</span>
+                    </div>
+                </div>
+
+                <div class="w-full flex space-x-3">
+                    <button onclick="restartToMenu()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition-all">
+                        Menu Utama
+                    </button>
+                    <button onclick="playAgain()" class="flex-1 bg-brandOrange hover:bg-orange-500 text-black font-extrabold py-3 px-4 rounded-xl text-sm transition-all shadow-lg">
+                        Mulai Lagi 🔄
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center bg-cardDark/40 border-t border-gray-900">
+        <p class="text-sm text-gray-500 font-bold tracking-wider">
+            Made by Kinder Klub | © All Rights Reserved
+        </p>
+    </footer>
+
+    <!-- Logik Skrip Utama -->
+    <script>
+        // DATABASE SOALAN MATEMATIKA (Minimal 15 setiap tingkat)
+        const MATH_QUESTIONS_T1 = [
+            { q: "5 + 7", options: ["10", "12", "11", "13"], a: "12" },
+            { q: "12 - 4", options: ["6", "7", "8", "9"], a: "8" },
+            { q: "3 x 4", options: ["12", "10", "15", "9"], a: "12" },
+            { q: "20 - 9", options: ["11", "12", "10", "9"], a: "11" },
+            { q: "8 + 6", options: ["12", "13", "14", "15"], a: "14" },
+            { q: "2 x 7", options: ["12", "14", "16", "18"], a: "14" },
+            { q: "15 - 7", options: ["6", "7", "8", "9"], a: "8" },
+            { q: "10 + 13", options: ["20", "22", "23", "25"], a: "23" },
+            { q: "5 x 3", options: ["12", "15", "18", "20"], a: "15" },
+            { q: "18 - 6", options: ["10", "11", "12", "13"], a: "12" },
+            { q: "9 + 9", options: ["16", "17", "18", "19"], a: "18" },
+            { q: "4 x 4", options: ["12", "14", "16", "18"], a: "16" },
+            { q: "25 - 5", options: ["15", "20", "25", "30"], a: "20" },
+            { q: "12 + 8", options: ["18", "19", "20", "21"], a: "20" },
+            { q: "10 x 2", options: ["15", "20", "25", "30"], a: "20" }
+        ];
+
+        const MATH_QUESTIONS_T2 = [
+            { q: "12 x 8", options: ["86", "96", "106", "116"], a: "96" },
+            { q: "144 ÷ 12", options: ["10", "11", "12", "13"], a: "12" },
+            { q: "(25 x 4) - 30", options: ["50", "60", "70", "80"], a: "70" },
+            { q: "1/2 dari 80", options: ["30", "40", "50", "60"], a: "40" },
+            { q: "30% dari 200", options: ["50", "60", "70", "80"], a: "60" },
+            { q: "(9 x 7) + 15", options: ["78", "68", "88", "98"], a: "78" },
+            { q: "150 ÷ 5", options: ["20", "25", "30", "35"], a: "30" },
+            { q: "75 + (25 x 3)", options: ["150", "300", "100", "200"], a: "150" },
+            { q: "11 x 11", options: ["111", "121", "131", "141"], a: "121" },
+            { q: "450 ÷ 9", options: ["40", "45", "50", "55"], a: "50" },
+            { q: "3/4 dari 100", options: ["50", "75", "80", "90"], a: "75" },
+            { q: "15% dari 400", options: ["40", "50", "60", "70"], a: "60" },
+            { q: "(8 x 8) - 14", options: ["46", "48", "50", "52"], a: "50" },
+            { q: "180 ÷ 6", options: ["20", "30", "40", "50"], a: "30" },
+            { q: "13 x 4", options: ["42", "48", "52", "56"], a: "52" }
+        ];
+
+        // STRUKTUR MAZE
+        // 1 = Dinding/Sekat, 2 = Kristal Bintang (⭐), 3 = Sel Daya (🔋), 0 = Kosong
+        const originalMazeLayout = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,3,2,2,2,2,2,1,2,2,2,2,2,3,1],
+            [1,2,1,1,2,1,2,1,2,1,2,1,1,2,1],
+            [1,2,1,1,2,1,2,2,2,1,2,1,1,2,1],
+            [1,2,2,2,2,1,1,1,1,1,2,2,2,2,1],
+            [1,1,1,2,1,1,0,0,0,1,1,2,1,1,1],
+            [1,0,2,2,2,0,0,0,0,0,2,2,2,0,1],
+            [1,1,1,2,1,1,1,0,1,1,1,2,1,1,1],
+            [1,0,2,2,2,2,1,0,1,2,2,2,2,0,1],
+            [1,2,1,1,1,2,1,1,1,2,1,1,1,2,1],
+            [1,2,2,2,1,2,2,2,2,2,1,2,2,2,1],
+            [1,1,2,2,1,1,1,2,1,1,1,2,2,1,1],
+            [1,3,2,2,2,2,2,2,2,2,2,2,2,3,1],
+            [1,2,1,1,1,2,1,1,1,2,1,1,1,2,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        // Status Permainan
+        let selectedCharacter = '👨‍🚀';
+        let selectedDifficulty = 1; 
+        let currentScore = 0;
+        let livesLeft = 3;
+        let gameRunning = false;
+        let isPaused = false;
+        let mathBukuActive = false; 
+        let mathBukuPos = { x: -1, y: -1 };
+
+        // Timer
+        let superPowerTimer = 0; // Sel Daya
+        let speedBoostTimer = 0; // Roket Booster
+        let enemyBoostTimer = 0; // Sistem Overload
+
+        // Konfigurasi Kanvas
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const GRID_COLS = 15;
+        const GRID_ROWS = 15;
+        const TILE_SIZE = 30; 
+
+        let maze = [];
+
+        // Pemain (Zon Mula Selamat di bawah kanan: [13, 12] jauh dari pangkalan tengah)
+        let player = {
+            gridX: 13,
+            gridY: 12,
+            posX: 13 * TILE_SIZE + TILE_SIZE / 2,
+            posY: 12 * TILE_SIZE + TILE_SIZE / 2,
+            targetX: 13,
+            targetY: 12,
+            dirX: 0,
+            dirY: 0,
+            nextDirX: 0,
+            nextDirY: 0,
+            baseSpeed: 3, 
+            speed: 3,
+            emoji: '👨‍🚀'
+        };
+
+        // Dua Musuh: Hantu Merah Pacman (👹) dan Alien Hijau (👽)
+        let enemies = [
+            {
+                gridX: 7,
+                gridY: 6,
+                posX: 7 * TILE_SIZE + TILE_SIZE / 2,
+                posY: 6 * TILE_SIZE + TILE_SIZE / 2,
+                targetX: 7,
+                targetY: 6,
+                dirX: 0,
+                dirY: 0,
+                baseSpeed: 0.8, 
+                speed: 0.8,
+                emoji: '👹', 
+                scared: false,
+                homeX: 7,
+                homeY: 6,
+                isRespawning: false,
+                spawnDelay: 180 // Ditahan di markas selama 3 detik awal
+            },
+            {
+                gridX: 6,
+                gridY: 6,
+                posX: 6 * TILE_SIZE + TILE_SIZE / 2,
+                posY: 6 * TILE_SIZE + TILE_SIZE / 2,
+                targetX: 6,
+                targetY: 6,
+                dirX: 0,
+                dirY: 0,
+                baseSpeed: 0.6, 
+                speed: 0.6,
+                emoji: '👽', 
+                scared: false,
+                homeX: 6,
+                homeY: 6,
+                isRespawning: false,
+                spawnDelay: 360 // Ditahan di markas selama 6 detik awal
+            }
+        ];
+
+        window.addEventListener('load', () => {
+            selectCharacter('👨‍🚀');
+            selectDifficulty(1);
+        });
+
+        function selectCharacter(char) {
+            selectedCharacter = char;
+            player.emoji = char;
+            document.querySelectorAll('.char-btn').forEach(btn => {
+                btn.classList.remove('border-brandOrange', 'bg-brandOrange/10');
+                btn.classList.add('border-transparent', 'bg-black/40');
+                if (btn.getAttribute('data-char') === char) {
+                    btn.classList.add('border-brandOrange', 'bg-brandOrange/10');
+                    btn.classList.remove('border-transparent', 'bg-black/40');
+                }
+            });
+        }
+
+        function selectDifficulty(diff) {
+            selectedDifficulty = diff;
+            const btn1 = document.getElementById('btnDiff1');
+            const btn2 = document.getElementById('btnDiff2');
+            
+            if (diff === 1) {
+                btn1.classList.add('border-brandGreen', 'bg-brandGreen/10');
+                btn1.classList.remove('border-transparent', 'bg-black/40');
+                btn2.classList.add('border-transparent', 'bg-black/40');
+                btn2.classList.remove('border-brandPink', 'bg-brandPink/10');
+                
+                player.baseSpeed = 3;
+                enemies[0].baseSpeed = 0.8; 
+                enemies[1].baseSpeed = 0.6; 
+            } else {
+                btn2.classList.add('border-brandPink', 'bg-brandPink/10');
+                btn2.classList.remove('border-transparent', 'bg-black/40');
+                btn1.classList.add('border-transparent', 'bg-black/40');
+                btn1.classList.remove('border-brandGreen', 'bg-brandGreen/10');
+                
+                player.baseSpeed = 3;
+                enemies[0].baseSpeed = 1.2; 
+                enemies[1].baseSpeed = 1.0; 
+            }
+        }
+
+        function startGame() {
+            const rawName = document.getElementById('playerName').value.trim();
+            const playerName = rawName === "" ? "Komandan" : rawName;
+            
+            document.getElementById('displayPlayerChar').innerText = selectedCharacter;
+            document.getElementById('displayPlayerName').innerText = playerName;
+            document.getElementById('displayDiff').innerText = selectedDifficulty === 1 ? "Sektor 1 (Mudah)" : "Sektor 2 (Menantang)";
+            
+            document.getElementById('screenSetup').classList.add('hidden');
+            document.getElementById('screenGame').classList.remove('hidden');
+
+            currentScore = 0;
+            livesLeft = 3;
+            superPowerTimer = 0;
+            speedBoostTimer = 0;
+            enemyBoostTimer = 0;
+            mathBukuActive = false;
+            mathBukuPos = { x: -1, y: -1 };
+
+            document.getElementById('scoreText').innerText = currentScore;
+            updateLivesUI();
+
+            resetMaze();
+            resetEntitiesPosition();
+
+            // Set Semula Masa Kurungan Awal
+            enemies[0].spawnDelay = 180; // 3 detik
+            enemies[1].spawnDelay = 360; // 6 detik
+
+            document.getElementById('canvasOverlay').classList.remove('hidden');
+            document.getElementById('btnOverlayStart').classList.remove('hidden');
+            document.getElementById('overlayEmoji').innerText = "⭐";
+            document.getElementById('overlayTitle').innerText = "Sektor Bersiap!";
+            document.getElementById('overlayDesc').innerText = "Alien sedang dikunci di pangkalan tengah. Tekan tombol untuk memulai hitung mundur peluncuran!";
+        }
+
+        function resetMaze() {
+            maze = JSON.parse(JSON.stringify(originalMazeLayout));
+        }
+
+        function resetEntitiesPosition() {
+            // Tempat Mula Selamat: Jauh di sudut bawah kanan [13, 12]
+            player.gridX = 13;
+            player.gridY = 12;
+            player.posX = player.gridX * TILE_SIZE + TILE_SIZE / 2;
+            player.posY = player.gridY * TILE_SIZE + TILE_SIZE / 2;
+            player.targetX = player.gridX;
+            player.targetY = player.gridY;
+            player.dirX = 0;
+            player.dirY = 0;
+            player.nextDirX = 0;
+            player.nextDirY = 0;
+
+            // Kedudukan Kurungan Tengah
+            enemies[0].gridX = 7;
+            enemies[0].gridY = 6;
+            enemies[0].posX = enemies[0].gridX * TILE_SIZE + TILE_SIZE / 2;
+            enemies[0].posY = enemies[0].gridY * TILE_SIZE + TILE_SIZE / 2;
+            enemies[0].targetX = enemies[0].gridX;
+            enemies[0].targetY = enemies[0].gridY;
+            enemies[0].dirX = 0;
+            enemies[0].dirY = 0;
+            enemies[0].scared = false;
+            enemies[0].isRespawning = false;
+
+            enemies[1].gridX = 6;
+            enemies[1].gridY = 6;
+            enemies[1].posX = enemies[1].gridX * TILE_SIZE + TILE_SIZE / 2;
+            enemies[1].posY = enemies[1].gridY * TILE_SIZE + TILE_SIZE / 2;
+            enemies[1].targetX = enemies[1].gridX;
+            enemies[1].targetY = enemies[1].gridY;
+            enemies[1].dirX = 0;
+            enemies[1].dirY = 0;
+            enemies[1].scared = false;
+            enemies[1].isRespawning = false;
+        }
+
+        function updateLivesUI() {
+            const container = document.getElementById('livesContainer');
+            container.innerText = "❤️".repeat(livesLeft);
+        }
+
+        // HITUNG MUNDUR ADIL: 3 -> 2 -> 1 -> GO!
+        function startCountdown321() {
+            const overlay = document.getElementById('canvasOverlay');
+            const btn = document.getElementById('btnOverlayStart');
+            const title = document.getElementById('overlayTitle');
+            const desc = document.getElementById('overlayDesc');
+            const emoji = document.getElementById('overlayEmoji');
+
+            btn.classList.add('hidden');
+            desc.innerText = "Bersiap di sistem kendali radar...";
+            
+            let count = 3;
+            emoji.innerText = "⏳";
+            title.innerText = count;
+
+            let countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    title.innerText = count;
+                } else if (count === 0) {
+                    emoji.innerText = "🚀";
+                    title.innerText = "MULAI!";
+                    desc.innerText = "Alien sedang dikunci di pangkalan! Bergerak sekarang!";
+                } else {
+                    clearInterval(countdownInterval);
+                    overlay.classList.add('hidden');
+                    initiateGameplay();
+                }
+            }, 1000);
+        }
+
+        function initiateGameplay() {
+            gameRunning = true;
+            isPaused = false;
+            startBukuSpawningMechanism();
+            requestAnimationFrame(gameLoop);
+        }
+
+        let spawnInterval;
+        function startBukuSpawningMechanism() {
+            if (spawnInterval) clearInterval(spawnInterval);
+            spawnInterval = setInterval(() => {
+                if (gameRunning && !isPaused && !mathBukuActive) {
+                    spawnBukuLatihan();
+                }
+            }, 12000); 
+        }
+
+        function spawnBukuLatihan() {
+            let possibleSlots = [];
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    if (maze[r][c] === 2 || maze[r][c] === 0) {
+                        if (Math.abs(r - player.gridY) > 2 || Math.abs(c - player.gridX) > 2) {
+                            possibleSlots.push({ x: c, y: r });
+                        }
+                    }
+                }
+            }
+
+            if (possibleSlots.length > 0) {
+                const choice = possibleSlots[Math.floor(Math.random() * possibleSlots.length)];
+                mathBukuPos = choice;
+                mathBukuActive = true;
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!gameRunning || isPaused) return;
+
+            switch(e.key.toLowerCase()) {
+                case "arrowup":
+                case "w":
+                    player.nextDirX = 0;
+                    player.nextDirY = -1;
+                    break;
+                case "arrowdown":
+                case "s":
+                    player.nextDirX = 0;
+                    player.nextDirY = 1;
+                    break;
+                case "arrowleft":
+                case "a":
+                    player.nextDirX = -1;
+                    player.nextDirY = 0;
+                    break;
+                case "arrowright":
+                case "d":
+                    player.nextDirX = 1;
+                    player.nextDirY = 0;
+                    break;
+            }
+        });
+
+        function handleDpad(direction) {
+            if (!gameRunning || isPaused) return;
+
+            switch(direction) {
+                case "up":
+                    player.nextDirX = 0;
+                    player.nextDirY = -1;
+                    break;
+                case "down":
+                    player.nextDirX = 0;
+                    player.nextDirY = 1;
+                    break;
+                case "left":
+                    player.nextDirX = -1;
+                    player.nextDirY = 0;
+                    break;
+                case "right":
+                    player.nextDirX = 1;
+                    player.nextDirY = 0;
+                    break;
+            }
+        }
+
+        function isWalkable(gridX, gridY) {
+            if (gridX < 0 || gridX >= GRID_COLS || gridY < 0 || gridY >= GRID_ROWS) return false;
+            return maze[gridY][gridX] !== 1;
+        }
+
+        function updateTimers() {
+            if (superPowerTimer > 0) {
+                superPowerTimer -= (1/60); 
+                if (superPowerTimer <= 0) {
+                    superPowerTimer = 0;
+                    enemies.forEach(e => {
+                        e.scared = false;
+                        e.speed = e.baseSpeed;
+                        if (!e.isRespawning) {
+                            e.emoji = e.homeY === 6 && e.homeX === 7 ? '👹' : '👽';
+                        }
+                    });
+                    document.getElementById('activeBuffBar').classList.add('hidden');
+                } else {
+                    document.getElementById('activeBuffBar').classList.remove('hidden');
+                    document.getElementById('buffText').innerHTML = `🔋 Sel Daya Aktif: ${Math.ceil(superPowerTimer)}s (Alien takut! 👾)`;
+                }
+            }
+
+            if (speedBoostTimer > 0) {
+                speedBoostTimer -= (1/60);
+                if (speedBoostTimer <= 0) {
+                    speedBoostTimer = 0;
+                    player.speed = player.baseSpeed;
+                    if (superPowerTimer <= 0) {
+                        document.getElementById('activeBuffBar').classList.add('hidden');
+                    }
+                } else {
+                    document.getElementById('activeBuffBar').classList.remove('hidden');
+                    document.getElementById('buffText').innerHTML = `🚀 Roket Booster Aktif: ${Math.ceil(speedBoostTimer)}s (Kecepatan Maksimal! ⚡)`;
+                }
+            }
+
+            if (enemyBoostTimer > 0) {
+                enemyBoostTimer -= (1/60);
+                if (enemyBoostTimer <= 0) {
+                    enemyBoostTimer = 0;
+                    enemies.forEach(e => e.speed = e.scared ? e.baseSpeed * 0.4 : e.baseSpeed);
+                    if (superPowerTimer <= 0 && speedBoostTimer <= 0) {
+                        document.getElementById('activeBuffBar').classList.add('hidden');
+                    }
+                } else {
+                    document.getElementById('activeBuffBar').classList.remove('hidden');
+                    document.getElementById('buffText').innerHTML = `⚡ Peringatan Overload: ${Math.ceil(enemyBoostTimer)}s (Alien bergerak cepat! 👾💥)`;
+                }
+            }
+        }
+
+        // LOGIKA GERAKAN BARU: SATU KETUKAN = SATU PETAK GRID PRESISI
+        function movePlayer() {
+            let currentSpeed = player.baseSpeed;
+            if (speedBoostTimer > 0) {
+                currentSpeed = player.baseSpeed * 1.5;
+            }
+            player.speed = currentSpeed;
+
+            const targetPixelX = player.targetX * TILE_SIZE + TILE_SIZE / 2;
+            const targetPixelY = player.targetY * TILE_SIZE + TILE_SIZE / 2;
+
+            if (player.posX === targetPixelX && player.posY === targetPixelY) {
+                player.gridX = player.targetX;
+                player.gridY = player.targetY;
+
+                const currentTile = maze[player.gridY][player.gridX];
+                if (currentTile === 2) {
+                    maze[player.gridY][player.gridX] = 0;
+                    currentScore += 10;
+                    document.getElementById('scoreText').innerText = currentScore;
+                    checkLevelComplete();
+                } else if (currentTile === 3) {
+                    maze[player.gridY][player.gridX] = 0;
+                    currentScore += 50;
+                    document.getElementById('scoreText').innerText = currentScore;
+                    triggerSuperPower();
+                }
+
+                if (mathBukuActive && player.gridX === mathBukuPos.x && player.gridY === mathBukuPos.y) {
+                    mathBukuActive = false;
+                    mathBukuPos = { x: -1, y: -1 };
+                    triggerMathQuiz();
+                }
+
+                if (player.nextDirX !== 0 || player.nextDirY !== 0) {
+                    if (isWalkable(player.gridX + player.nextDirX, player.gridY + player.nextDirY)) {
+                        player.targetX = player.gridX + player.nextDirX;
+                        player.targetY = player.gridY + player.nextDirY;
+                    }
+                    
+                    player.nextDirX = 0;
+                    player.nextDirY = 0;
+                }
+            }
+
+            let newTargetPixelX = player.targetX * TILE_SIZE + TILE_SIZE / 2;
+            let newTargetPixelY = player.targetY * TILE_SIZE + TILE_SIZE / 2;
+
+            if (player.posX < newTargetPixelX) {
+                player.posX = Math.min(player.posX + player.speed, newTargetPixelX);
+            } else if (player.posX > newTargetPixelX) {
+                player.posX = Math.max(player.posX - player.speed, newTargetPixelX);
+            }
+
+            if (player.posY < newTargetPixelY) {
+                player.posY = Math.min(player.posY + player.speed, newTargetPixelY);
+            } else if (player.posY > newTargetPixelY) {
+                player.posY = Math.max(player.posY - player.speed, newTargetPixelY);
+            }
+        }
+
+        function moveEnemies() {
+            enemies.forEach(enemy => {
+                // SISTEM KURUNGAN: Kurangi gerakan awal jika spawnDelay masih aktif
+                if (enemy.spawnDelay > 0) {
+                    enemy.spawnDelay--;
+                    // Pertahankan kedudukan di dalam pangkalan saja
+                    enemy.posX = enemy.homeX * TILE_SIZE + TILE_SIZE / 2;
+                    enemy.posY = enemy.homeY * TILE_SIZE + TILE_SIZE / 2;
+                    enemy.targetX = enemy.homeX;
+                    enemy.targetY = enemy.homeY;
+                    return; 
+                }
+
+                let currentEnemySpeed = enemy.baseSpeed;
+                
+                if (enemy.scared) {
+                    currentEnemySpeed = enemy.baseSpeed * 0.4; 
+                } else if (enemyBoostTimer > 0) {
+                    currentEnemySpeed = enemy.baseSpeed * 1.3; 
+                }
+
+                enemy.speed = currentEnemySpeed;
+
+                if (enemy.posX === enemy.targetX * TILE_SIZE + TILE_SIZE / 2 &&
+                    enemy.posY === enemy.targetY * TILE_SIZE + TILE_SIZE / 2) {
+                    
+                    enemy.gridX = enemy.targetX;
+                    enemy.gridY = enemy.targetY;
+
+                    if (enemy.isRespawning) {
+                        enemy.isRespawning = false;
+                        enemy.emoji = enemy.homeY === 6 && enemy.homeX === 7 ? '👹' : '👽';
+                    }
+
+                    let options = [];
+                    const directions = [
+                        { dx: 0, dy: -1 }, 
+                        { dx: 0, dy: 1 },  
+                        { dx: -1, dy: 0 }, 
+                        { dx: 1, dy: 0 }   
+                    ];
+
+                    directions.forEach(dir => {
+                        if (dir.dx === -enemy.dirX && dir.dy === -enemy.dirY) return;
+
+                        if (isWalkable(enemy.gridX + dir.dx, enemy.gridY + dir.dy)) {
+                            options.push(dir);
+                        }
+                    });
+
+                    if (options.length === 0) {
+                        if (isWalkable(enemy.gridX - enemy.dirX, enemy.gridY - enemy.dirY)) {
+                            options.push({ dx: -enemy.dirX, dy: -enemy.dirY });
+                        }
+                    }
+
+                    if (options.length > 0) {
+                        let bestDir = options[0];
+                        let bestDistance = enemy.scared ? -1 : 999999;
+
+                        options.forEach(option => {
+                            let testX = enemy.gridX + option.dx;
+                            let testY = enemy.gridY + option.dy;
+                            
+                            let dist = Math.pow(testX - player.gridX, 2) + Math.pow(testY - player.gridY, 2);
+                            
+                            if (enemy.scared) {
+                                if (dist > bestDistance) {
+                                    bestDistance = dist;
+                                    bestDir = option;
+                                }
+                            } else {
+                                if (Math.random() < 0.75) { 
+                                    if (dist < bestDistance) {
+                                        bestDistance = dist;
+                                        bestDir = option;
+                                    }
+                                } else {
+                                    bestDir = options[Math.floor(Math.random() * options.length)];
+                                }
+                            }
+                        });
+
+                        enemy.dirX = bestDir.dx;
+                        enemy.dirY = bestDir.dy;
+                    } else {
+                        enemy.dirX = 0;
+                        enemy.dirY = 0;
+                    }
+
+                    enemy.targetX = enemy.gridX + enemy.dirX;
+                    enemy.targetY = enemy.gridY + enemy.dirY;
+                }
+
+                let targetPixelX = enemy.targetX * TILE_SIZE + TILE_SIZE / 2;
+                let targetPixelY = enemy.targetY * TILE_SIZE + TILE_SIZE / 2;
+
+                if (enemy.posX < targetPixelX) {
+                    enemy.posX = Math.min(enemy.posX + enemy.speed, targetPixelX);
+                } else if (enemy.posX > targetPixelX) {
+                    enemy.posX = Math.max(enemy.posX - enemy.speed, targetPixelX);
+                }
+
+                if (enemy.posY < targetPixelY) {
+                    enemy.posY = Math.min(enemy.posY + enemy.speed, targetPixelY);
+                } else if (enemy.posY > targetPixelY) {
+                    enemy.posY = Math.max(enemy.posY - enemy.speed, targetPixelY);
+                }
+            });
+        }
+
+        function triggerSuperPower() {
+            superPowerTimer = 7; 
+            enemies.forEach(e => {
+                if (!e.isRespawning) {
+                    e.scared = true;
+                    e.emoji = '👾'; // Bertukar menjadi emoji alien takut (👾)
+                }
+            });
+        }
+
+        function triggerMathQuiz() {
+            isPaused = true;
+            
+            const db = selectedDifficulty === 1 ? MATH_QUESTIONS_T1 : MATH_QUESTIONS_T2;
+            const randomQuestion = db[Math.floor(Math.random() * db.length)];
+
+            document.getElementById('quizQuestionText').innerText = randomQuestion.q + " = ?";
+            
+            const optionsContainer = document.getElementById('quizOptionsContainer');
+            optionsContainer.innerHTML = "";
+
+            randomQuestion.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "py-3 px-4 bg-brandTeal/20 hover:bg-brandTeal/40 border border-brandTeal rounded-xl font-bold text-white text-lg transition-all transform hover:scale-105 active:scale-95";
+                btn.innerText = opt;
+                btn.onclick = () => submitQuizAnswer(opt, randomQuestion.a);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quizModal').classList.remove('hidden');
+        }
+
+        function submitQuizAnswer(selected, correct) {
+            document.getElementById('quizModal').classList.add('hidden');
+            
+            if (selected === correct) {
+                speedBoostTimer = 5;
+                currentScore += 150;
+                document.getElementById('scoreText').innerText = currentScore;
+                
+                showTemporaryBanner("🚀 Berjaya!", "Roket Booster diaktifkan! Kecepatan bertambah + 150 Skor!", "⚡");
+            } else {
+                enemyBoostTimer = 5;
+                enemies.forEach(e => {
+                    e.speed = e.baseSpeed * 1.3;
+                });
+                showTemporaryBanner("⚡ Amaran!", "Gagal Memecahkan Kode! Sistem overload menyebabkan Alien menerobos lebih cepat!", "👾");
+            }
+
+            isPaused = false;
+        }
+
+        function showTemporaryBanner(title, desc, emoji) {
+            const overlay = document.getElementById('canvasOverlay');
+            document.getElementById('overlayEmoji').innerText = emoji;
+            document.getElementById('overlayTitle').innerText = title;
+            document.getElementById('overlayDesc').innerText = desc;
+            
+            overlay.classList.remove('hidden');
+            overlay.querySelector('button').classList.add('hidden');
+            
+            setTimeout(() => {
+                if (gameRunning) {
+                    overlay.classList.add('hidden');
+                }
+            }, 2500);
+        }
+
+        function checkCollisions() {
+            enemies.forEach(enemy => {
+                if (enemy.isRespawning || enemy.spawnDelay > 0) return;
+
+                let dist = Math.hypot(player.posX - enemy.posX, player.posY - enemy.posY);
+                
+                if (dist < 18) { 
+                    if (enemy.scared) {
+                        currentScore += 200;
+                        document.getElementById('scoreText').innerText = currentScore;
+                        
+                        enemy.isRespawning = true;
+                        enemy.scared = false;
+                        enemy.emoji = '🛸'; // Bertukar menjadi kapsul angkasa untuk pulang ke markas
+                        
+                        enemy.gridX = enemy.homeX;
+                        enemy.gridY = enemy.homeY;
+                        enemy.posX = enemy.homeX * TILE_SIZE + TILE_SIZE / 2;
+                        enemy.posY = enemy.homeY * TILE_SIZE + TILE_SIZE / 2;
+                        enemy.targetX = enemy.homeX;
+                        enemy.targetY = enemy.homeY;
+                        enemy.spawnDelay = 180; // Dikurung kembali selama 3 detik setelah dikalahkan
+                    } else {
+                        playerLoseLife();
+                    }
+                }
+            });
+        }
+
+        function playerLoseLife() {
+            livesLeft--;
+            updateLivesUI();
+
+            if (livesLeft <= 0) {
+                endGame(false);
+            } else {
+                isPaused = true;
+                showTemporaryBanner("Perisai Hancur! 💥", "Sistem perisai Anda lumpuh akibat serangan musuh!", "👽");
+                resetEntitiesPosition();
+
+                // Kurung kembali alien untuk memberi peluang baru
+                enemies[0].spawnDelay = 180;
+                enemies[1].spawnDelay = 360;
+                
+                setTimeout(() => {
+                    isPaused = false;
+                }, 2500);
+            }
+        }
+
+        function checkLevelComplete() {
+            let pelletCount = 0;
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    if (maze[r][c] === 2 || maze[r][c] === 3) {
+                        pelletCount++;
+                    }
+                }
+            }
+
+            if (pelletCount === 0) {
+                endGame(true);
+            }
+        }
+
+        function endGame(victory) {
+            gameRunning = false;
+            if (spawnInterval) clearInterval(spawnInterval);
+
+            document.getElementById('endGameModal').classList.remove('hidden');
+            
+            document.getElementById('endPlayerName').innerText = document.getElementById('playerName').value.trim() || "Komandan";
+            document.getElementById('endPlayerDiff').innerText = selectedDifficulty === 1 ? "Sektor 1 (Mudah)" : "Sektor 2 (Menantang)";
+            document.getElementById('endPlayerScore').innerText = currentScore;
+
+            const emojiRef = document.getElementById('endEmoji');
+            const titleRef = document.getElementById('endTitle');
+            const subRef = document.getElementById('endSubtitle');
+
+            if (victory) {
+                emojiRef.innerText = "🏆";
+                titleRef.innerText = "Kemenangan Galaksi!";
+                titleRef.className = "text-3xl font-extrabold text-brandGreen";
+                subRef.innerText = "Hebat! Semua Kristal Bintang berhasil dipulihkan dan ancaman alien berhasil digagalkan.";
+            } else {
+                emojiRef.innerText = "🛸";
+                titleRef.innerText = "Misi Gagal!";
+                titleRef.className = "text-3xl font-extrabold text-brandPink";
+                subRef.innerText = "Ancaman Alien berhasil menerobos kapal luar angkasa Anda. Asah kemampuan matematika Anda untuk pemulihan berikutnya!";
+            }
+        }
+
+        function restartToMenu() {
+            document.getElementById('endGameModal').classList.add('hidden');
+            document.getElementById('screenGame').classList.add('hidden');
+            document.getElementById('screenSetup').classList.remove('hidden');
+        }
+
+        function playAgain() {
+            document.getElementById('endGameModal').classList.add('hidden');
+            startGame();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    let tile = maze[r][c];
+                    let x = c * TILE_SIZE;
+                    let y = r * TILE_SIZE;
+
+                    if (tile === 1) {
+                        ctx.fillStyle = '#141424';
+                        ctx.fillRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+                        
+                        ctx.strokeStyle = '#6acccc';
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+                    } else if (tile === 2) {
+                        ctx.font = "14px 'Segoe UI Emoji', Arial";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText("⭐", x + TILE_SIZE / 2, y + TILE_SIZE / 2);
+                    } else if (tile === 3) {
+                        ctx.font = "18px 'Segoe UI Emoji', Arial";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText("🔋", x + TILE_SIZE / 2, y + TILE_SIZE / 2);
+                    }
+                }
+            }
+
+            if (mathBukuActive) {
+                let bx = mathBukuPos.x * TILE_SIZE + TILE_SIZE / 2;
+                let by = mathBukuPos.y * TILE_SIZE + TILE_SIZE / 2;
+                
+                let glowSize = 14 + Math.sin(Date.now() / 100) * 4;
+                ctx.beginPath();
+                ctx.arc(bx, by, glowSize, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(250, 208, 0, 0.4)';
+                ctx.fill();
+
+                ctx.font = "20px 'Segoe UI Emoji', Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("💾", bx, by);
+            }
+
+            ctx.font = "22px 'Segoe UI Emoji', Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(player.emoji, player.posX, player.posY);
+
+            enemies.forEach(enemy => {
+                ctx.font = "22px 'Segoe UI Emoji', Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(enemy.emoji, enemy.posX, enemy.posY);
+            });
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            if (!isPaused) {
+                updateTimers();
+                movePlayer();
+                moveEnemies();
+                checkCollisions();
+            }
+
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
+
